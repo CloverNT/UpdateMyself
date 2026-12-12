@@ -27,11 +27,11 @@ export default antfu(
             tsconfigPath: "tsconfig.json",
         },
 
-        ignores: [
-            "dist/",
-            "node_modules/",
-            "pnpm-lock.yaml",
-        ],
+        yaml: {
+            overrides: {
+                "yaml/indent": 2,
+            },
+        },
     },
 
     {
