@@ -1,0 +1,30 @@
+{
+    "name": "MyPlugin",
+    "type": "module",
+    "version": "0.1.0",
+    "private": true,
+    "description": "CloverNT JavaScript plugin template: pnpm + TypeScript + tsdown + ESLint",
+    "author": {
+        "name": "Nix24",
+        "url": "https://nixy.ing",
+        "email": "nix24nya@gmail.com"
+    },
+    "scripts": {
+        "dev": "tsdown -w",
+        "build": "tsdown",
+        "typecheck": "tsc --noEmit",
+        "lint": "eslint ."
+    },
+    "devDependencies": {
+        "@antfu/eslint-config": "^10.0.0",
+        "@clovernt/sdk": "github:CloverNT/clovernt-sdk#dev",
+        "@clovernt/tsdown": "^0.1.0",
+        "@types/node": "^24.19.4",
+        "electron": "40.0.0",
+        "eslint": "^10.16.0",
+        "eslint-plugin-format": "^2.0.1",
+        "jiti": "^2.7.0",
+        "tsdown": "^0.23.9",
+        "typescript": "^6.0.3"
+    }
+}
