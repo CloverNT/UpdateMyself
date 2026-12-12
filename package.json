@@ -1,23 +1,39 @@
 {
-    "name": "MyPlugin",
+    "name": "@nix24/update-myself",
     "type": "module",
     "version": "0.1.0",
     "private": true,
-    "description": "CloverNT JavaScript plugin template: pnpm + TypeScript + tsdown + ESLint",
+    "description": "A CloverNT plugin which disables QQNT updates",
     "author": {
         "name": "Nix24",
         "url": "https://nixy.ing",
         "email": "nix24nya@gmail.com"
     },
+    "engines": {
+        "node": "^24"
+    },
+    "devEngines": {
+        "packageManager": {
+            "name": "pnpm",
+            "version": "12",
+            "onFail": "error"
+        },
+        "runtime": {
+            "name": "node",
+            "version": "24",
+            "onFail": "error"
+        }
+    },
     "scripts": {
         "dev": "tsdown -w",
         "build": "tsdown",
         "typecheck": "tsc --noEmit",
-        "lint": "eslint ."
+        "lint": "eslint .",
+        "test": "jiti test/utils.test.ts"
     },
     "devDependencies": {
         "@antfu/eslint-config": "^10.0.0",
-        "@clovernt/sdk": "github:CloverNT/clovernt-sdk#dev",
+        "@clovernt/sdk": "0.0.0-343e776",
         "@clovernt/tsdown": "^0.1.0",
         "@types/node": "^24.19.4",
         "electron": "40.0.0",
