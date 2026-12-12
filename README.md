@@ -36,6 +36,8 @@ pnpm install
 pnpm build
 ```
 
+`tsdown` 的 `outDir` 未配置，产物默认写到 `dist/UpdateMyself`；需要改输出位置时设置 `DIST_DIR` 环境变量。
+
 ## 调试
 
 ```sh
@@ -47,3 +49,7 @@ pnpm dev
 ```sh
 pnpm test
 ```
+
+## 发布
+
+在 GitHub Actions 里手动触发 `Release` workflow：先跑一遍 CI，然后打 tag `<version>-<短 commit sha>`，自动生成 release 说明，并把 `dist.zip` 作为附件上传。版本号取自 `package.json`。
