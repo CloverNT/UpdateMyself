@@ -36,6 +36,7 @@
         "@clovernt/sdk": "0.0.0-343e776",
         "@clovernt/tsdown": "^0.2.1",
         "@types/node": "^24.19.4",
+        "electron": "40.0.0",
         "eslint": "^10.16.0",
         "eslint-plugin-format": "^2.0.1",
         "jiti": "^2.7.0",
