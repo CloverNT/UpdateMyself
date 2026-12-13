@@ -1,125 +1,105 @@
-/**
- * Pure helpers for spotting and emptying QQ's united config update pushes.
- *
- * Nothing here touches Electron or the host: the entry passes the arguments of a
- * `webContents.send` call in, and these helpers mutate registered match payloads in place.
- */
+/** United config groups whose payload carries a QQ update. */
+export const HOTUPDATE_UNITED_GROUPS: ReadonlySet<string> = new Set([
+    "100083",
+    "100084",
+    "100085",
+    "100242",
+    "100243",
+    "100244",
+    "100272",
+    "101200",
+    "101201",
+    "101202",
+    "101203",
+    "101204",
+    "101205",
+    "101206",
+    "107791",
+]);
 
-export const UPDATE_CMD = "onUnitedConfigUpdate";
-const TRIGGER_FIELD = "releaseVersion";
-/** Any of these fields next to `releaseVersion` marks the payload as update config. */
-const SUPPORT_FIELDS = [
-    "lowestVersion",
-    "forceUpdateVersion",
-    "jumpUrl",
-    "updateMode",
-    "downloadUrls",
-];
-
-type PlainObject = Record<string, unknown>;
-
-function isPlainObject(value: unknown): value is PlainObject {
-    return value !== null && typeof value === "object" && !Array.isArray(value);
+/** Normalizes a group id that may arrive as a string or a number. */
+export function normalizeGroupId(group: unknown): string {
+    if (typeof group === "string")
+        return group.trim();
+    if (typeof group === "number" && Number.isFinite(group))
+        return String(Math.trunc(group));
+    return "";
 }
 
-function isUpdateItem(item: unknown): boolean {
-    if (!isPlainObject(item))
-        return false;
-    if (typeof item[TRIGGER_FIELD] !== "string" || item[TRIGGER_FIELD].length === 0)
-        return false;
-    for (const field of SUPPORT_FIELDS) {
-        if (field in item)
-            return true;
-    }
-    return false;
+export function isUpdateGroup(group: unknown): boolean {
+    const id = normalizeGroupId(group);
+    return Boolean(id) && HOTUPDATE_UNITED_GROUPS.has(id);
 }
 
 /**
- * Returns whether a parsed `content` value describes an update entry.
+ * Finds the group id carried by a united config push payload.
  *
- * `content` may be a single object or an array of them.
+ * The payload may be the config data itself or an array wrapping it.
  */
-export function looksLikeUpdateConfig(value: unknown): boolean {
-    if (Array.isArray(value)) {
-        for (const item of value) {
-            if (isUpdateItem(item))
-                return true;
+export function extractPushGroup(payload: unknown): string {
+    if (payload === null || payload === undefined || payload === "")
+        return "";
+    if (Array.isArray(payload)) {
+        for (const item of payload) {
+            const group = extractPushGroup(item);
+            if (group)
+                return group;
         }
-        return false;
+        return "";
     }
-    return isUpdateItem(value);
+    if (typeof payload === "object") {
+        const obj = payload as Record<string, unknown>;
+        const direct = normalizeGroupId(obj.group);
+        if (direct)
+            return direct;
+        if (obj.configData !== null && obj.configData !== undefined && typeof obj.configData === "object")
+            return normalizeGroupId((obj.configData as Record<string, unknown>).group);
+    }
+    return "";
 }
 
-type ReadResult = { ok: true; value: unknown } | { ok: false; error: unknown };
-
-function readContent(content: unknown): ReadResult {
-    if (typeof content !== "string")
-        return { ok: true, value: content };
-    if (content.trim().length === 0)
-        return { ok: true, value: undefined };
-    try {
-        return {
-            ok: true,
-            value: JSON.parse(content),
-        };
-    }
-    catch (error) {
-        return { ok: false, error };
-    }
+/** Builds the inert config returned in place of an update group's real one. */
+export function buildEmptyUnitedConfigData(group: string): Record<string, unknown> {
+    return {
+        group,
+        content: "",
+        isSwitchOn: false,
+        code: 1,
+        isCdn: false,
+        resourcePath: "",
+    };
 }
 
-/**
- * Empties an update payload in place and returns whether it was changed.
- *
- * The carrier type is preserved: a string becomes `"[]"`, an array `[]`, an object `{}`.
- */
-export function neutralize(configData: unknown): boolean {
-    if (!isPlainObject(configData))
-        return false;
-    const content = configData.content;
-    const parsed = readContent(content);
-    if (!parsed.ok)
-        return false;
-    if (!looksLikeUpdateConfig(parsed.value))
-        return false;
-    if (typeof content === "string")
-        configData.content = "[]";
-    else if (Array.isArray(content))
-        configData.content = [];
-    else
-        configData.content = {};
-    return true;
-}
-
-function configDataIn(arg: PlainObject): unknown {
-    const payload = arg.payload;
-    if (isPlainObject(payload) && payload.configData !== undefined && payload.configData !== null)
-        return payload.configData;
-    if (arg.configData !== undefined && arg.configData !== null)
-        return arg.configData;
-    return null;
+export interface FilterGroupsResult {
+    hadGroups: boolean;
+    remainingCount: number;
+    removedGroups: string[];
 }
 
 /**
- * Scans the arguments of one `webContents.send` / `sendToFrame` call and empties the
- * update payload when one is found.
+ * Removes update groups from a group-id array in place.
  *
- * The channel name is a string, so it is skipped without special handling.
- * @returns Whether an update payload was found and emptied.
+ * The caller keeps the original array reference, so splicing is what makes the
+ * removal visible to QQ.
  */
-export function inspect(args: unknown[]): boolean {
-    for (const arg of args) {
-        if (!isPlainObject(arg) || typeof arg.cmdName !== "string")
-            continue;
-        if (!arg.cmdName.includes(UPDATE_CMD))
-            continue;
+export function filterGroupsInPlace(rawArg: unknown): FilterGroupsResult {
+    if (!Array.isArray(rawArg))
+        return { hadGroups: false, remainingCount: 0, removedGroups: [] };
 
-        const configData = configDataIn(arg);
-        if (!isPlainObject(configData))
-            continue;
+    const removed: string[] = [];
+    const filtered = (rawArg as unknown[]).filter((item) => {
+        const id = normalizeGroupId(item);
+        if (id && HOTUPDATE_UNITED_GROUPS.has(id)) {
+            removed.push(id);
+            return false;
+        }
+        return true;
+    });
+    (rawArg as unknown[]).splice(0, rawArg.length, ...filtered);
 
-        if (neutralize(configData))
-            return true;
-    }
-    return false;
+    return {
+        hadGroups: true,
+        remainingCount: filtered.length,
+        removedGroups: removed,
+    };
 }
