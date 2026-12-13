@@ -192,8 +192,8 @@ importers:
         specifier: 0.0.0-343e776
         version: 0.0.0-343e776(@types/node@24.19.4)(electron@40.0.0)
       '@clovernt/tsdown':
-        specifier: ^0.2.0
-        version: 0.2.0(tsdown@0.23.9(typescript@6.0.3))
+        specifier: ^0.2.1
+        version: 0.2.1(tsdown@0.23.9(typescript@6.0.3))
       '@types/node':
         specifier: ^24.19.4
         version: 24.19.4
@@ -333,8 +333,8 @@ packages:
       electron:
         optional: true
 
-  '@clovernt/tsdown@0.2.0':
-    resolution: {integrity: sha512-Acw+sCQQRMG1vQZ8Tlh6br/XKNLKOF7DeNaeY4fE5Rc+pqHAuAAEy1dl4tM0XQOyeVpT5r1W6qH5IkFXLG4ddg==}
+  '@clovernt/tsdown@0.2.1':
+    resolution: {integrity: sha512-XxKJejfIr04+rSRuEIC3j7ksbpr/5H8VbhBK3fjQZ7m9lhRihlTb3BdWBlEyLfB8cGr40ba2OUyszafHYlymEg==}
     engines: {node: ^24.0.0}
     peerDependencies:
       tsdown: '>=0.23.0'
@@ -2352,7 +2352,7 @@ snapshots:
       '@types/node': 24.19.4
       electron: 40.0.0
 
-  '@clovernt/tsdown@0.2.0(tsdown@0.23.9(typescript@6.0.3))':
+  '@clovernt/tsdown@0.2.1(tsdown@0.23.9(typescript@6.0.3))':
     dependencies:
       tsdown: 0.23.9(typescript@6.0.3)
 

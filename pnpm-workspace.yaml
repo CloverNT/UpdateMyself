@@ -1,3 +1,6 @@
+allowedDeprecatedVersions:
+  boolean: "*"
+
 minimumReleaseAgeExcludePrune: true
 trustPolicy: no-downgrade
 shellEmulator: true
